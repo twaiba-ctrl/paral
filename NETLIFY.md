@@ -1,0 +1,5 @@
+# PARAL JUMA MASJID on Netlify and Supabase
+1. Extract this archive and upload its contents to a **new private GitHub repository**. Keep netlify.toml at the root. The existing Mahallu repository is a separate app.
+2. Prepare Supabase using steps 2 and 3 of cloud/DEPLOY.md. Choose the fresh database or the private SQLite import. Run npm ci locally before the initialization command. For fresh setup the initial username is paral. Keep DATABASE_URL, DATABASE_CA and passwords private. The database uses the private masjid schema.
+3. Import the new repository as a **new Netlify project** on the Free plan. Set DATABASE_URL to the completed Supabase session pooler URI and DATABASE_CA to the full PEM text of the Supabase server root certificate for that project. Make both available to production functions. Deploy.
+4. Open the production HTTPS address. Test admin and household sign-ins and payment records. The frontend uses polling for admin updates and the reminders function runs every ten minutes. Free-tier usage quotas apply.

@@ -1,0 +1,125 @@
+import assert from 'node:assert/strict'
+import { once } from 'node:events'
+import { mkdtemp, rm } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { chromium } from 'playwright'
+import { createApp } from '../server/app.js'
+
+const root=await mkdtemp(join(tmpdir(),'pjm-payments-'))
+const {app,close}=await createApp(root)
+const server=app.listen(0,'127.0.0.1')
+await once(server,'listening')
+const baseURL='http://127.0.0.1:'+server.address().port
+const browser=await chromium.launch({channel:'chrome'})
+const errors=[]
+const btn=(page,name)=>page.getByRole('button',{name,exact:true})
+const click=(page,name)=>btn(page,name).click()
+const sheet=p=>p.getByRole('dialog')
+const nav=(p,label)=>p.locator('.rail button[aria-label="'+label+'"]').click()
+async function inspect(p,file) {
+  await p.evaluate(()=>document.fonts.ready)
+  await p.waitForTimeout(350)
+  if(process.env.PJM_SHOTS)await p.screenshot({path:join(process.env.PJM_SHOTS,file+'.png'),fullPage:true})
+  assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false)
+}
+async function login(p,who,pass,admin){
+  await p.fill('#username',who)
+  await p.fill('#password',pass)
+  await click(p,'Sign in')
+  await p.locator('.portal').waitFor()
+}
+async function newPage(width){
+  const p=await browser.newPage({baseURL,viewport:{width,height:850}})
+  p.setDefaultTimeout(12000)
+  p.on('pageerror',e=>errors.push(e.message))
+  await p.goto('/')
+  return p
+}
+async function updateProfile(p,oldpass,newname,admin){
+  await nav(p,'Settings')
+  if(admin)await p.fill('[name=username]',newname)
+  else assert.equal(await p.locator('[name=username]').isEditable(),false)
+  await p.fill('#currentPassword',oldpass)
+  await p.fill('#newPassword','new-password')
+  await p.fill('#confirmPassword','new-password')
+  await click(p,'Save profile')
+  await p.getByText('Profile updated.').waitFor()
+  await p.locator('[data-logout]:visible').click()
+  await login(p,newname,'new-password',admin)
+}
+try{
+  const a=await newPage(1366)
+  await login(a,'paral','4776',true)
+  const home=await a.request.post('/api/homes',{data:{number:'H-201',name:'Puthen Veedu',password:'family-21'}})
+  assert.equal(home.ok(),true)
+  await nav(a,'Settings')
+  await a.getByLabel('Masjid name').fill('Paral Test Masjid')
+  await a.getByLabel('Registration number').fill('REG/0017')
+  await click(a,'Save masjid details')
+  await a.getByText('Masjid details saved.').waitFor()
+  await a.reload()
+  await nav(a,'Settings')
+  assert.equal(await a.getByLabel('Registration number').inputValue(),'REG/0017')
+  assert.equal(await a.getByLabel('Masjid name').inputValue(),'Paral Test Masjid')
+  await a.fill('[name=upiId]','example@bank')
+  await a.fill('[name=donationNote]','Please use your house number as the payment note.')
+  await click(a,'Save payment settings')
+  await a.getByText('Payment settings saved.').waitFor()
+  await inspect(a,'settings')
+  await nav(a,'Donations & dues')
+  await click(a,'Add due')
+  await sheet(a).getByLabel('Household').selectOption('all')
+  await sheet(a).getByLabel('Purpose').fill('Monthly contribution')
+  await sheet(a).getByLabel('Amount').fill('150.50')
+  await click(sheet(a),'Add due')
+  await a.locator('.pay-line').first().waitFor()
+  const h=await newPage(375)
+  await login(h,'H-201','family-21',false)
+  await nav(h,'Donations & dues')
+  await inspect(h,'dues')
+  await h.locator('.pay-line').click()
+  assert.match(await h.locator('a[href^="upi:"]').getAttribute('href'),/am=150\.50/)
+  await sheet(h).getByLabel('Transaction ID or receipt number').fill('REF0001')
+  await inspect(h,'pay')
+  await click(sheet(h),'Submit for review')
+  await sheet(h).waitFor({state:'hidden'})
+  await click(h,'Make a donation')
+  await sheet(h).getByLabel('Purpose').fill('Building fund')
+  await sheet(h).getByLabel('Amount').fill('500')
+  await sheet(h).getByLabel('Transaction ID or receipt number').fill('REF0002')
+  await click(sheet(h),'Submit for review')
+  await sheet(h).waitFor({state:'hidden'})
+  await a.locator('.payment-tabs button').nth(1).click()
+  await a.locator('.pay-line').nth(1).waitFor({timeout:18000})
+  await inspect(a,'review')
+  for(let i=0;i<2;i++){
+    await a.locator('.payment-tabs button').nth(1).click()
+    await a.locator('.pay-line').first().click()
+    await click(sheet(a),'Confirm payment')
+    await sheet(a).waitFor({state:'hidden'})
+  }
+  await h.locator('.payment-tabs button').nth(2).click()
+  await h.locator('.pay-line').nth(1).waitFor({timeout:17000})
+  await h.locator('.mobile-brand .language').click()
+  await inspect(h,'paid-ml')
+  await h.locator('.mobile-brand .language').click()
+  await h.locator('.pay-line').first().click()
+  await h.evaluate(()=>{window.print=()=>{window.printed=document.querySelector('#printable')?.innerText}})
+  await click(sheet(h),'Print receipt')
+  assert.match(await h.evaluate(()=>window.printed),/PARAL JUMA MASJID/)
+  await click(sheet(h),'Close')
+  await updateProfile(h,'family-21','H-201',false)
+  await updateProfile(a,'4776','next-admin',true)
+  await a.locator('.global-search').click()
+  await sheet(a).locator('input').fill('puthen')
+  await sheet(a).getByRole('button',{name:/Puthen Veedu/}).first().click()
+  await a.locator('h1').getByText('Family directory').waitFor()
+  assert.deepEqual(errors,[])
+  console.log('Passed payment, settings, login changes, cross-portal synchronization, receipt and search checks.')
+}finally{
+  await browser.close()
+  await new Promise(resolve=>server.close(resolve))
+  close()
+  await rm(root,{recursive:true,force:true})
+}

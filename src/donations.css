@@ -1,0 +1,52 @@
+.payment-tabs{display:flex;gap:14px}
+.payment-tabs button{flex:1;text-align:left;border:1px solid #ffffff80;display:grid;align-content:space-between;gap:16px;transition:.2s}
+.payment-tabs button:hover{box-shadow:0 2px 12px #15382b13}
+.payment-tabs button.chosen{background:#076448;border-color:#076448;color:white}
+.payment-tabs .row{font-weight:700}
+.payment-tabs svg{margin-top:-4px}
+.payment-tabs small{font-size:14px;min-width:26px;min-height:24px;text-align:center;padding:6px 8px 3px;margin-left:auto;border-radius:40px;background:#edf4ef;color:#0b6045}
+.payment-tabs strong{font-size:clamp(24px,2.4vw,34px);overflow-wrap:anywhere}
+.pay-search{position:relative;max-width:460px}
+.pay-search svg{position:absolute;top:13px;left:12px;color:var(--muted)}
+.pay-search input[type=search]:not([type=checkbox]){padding-left:38px}
+.pay-line{display:grid;grid-template-columns:50px 1fr minmax(115px,20%) 128px;align-items:center;width:100%;text-align:left;border-top:1px solid var(--line);padding:14px 0;gap:14px;line-height:1.35}
+.pay-line:hover{background:#f6faf8}
+.pay-line span{min-width:0;overflow-wrap:anywhere}
+.pay-line small{display:block;color:var(--muted);font-size:15px;font-weight:400}
+.pay-line>span:nth-child(3){text-align:right;font-weight:bold}
+.pay-line .btn{justify-self:end}
+.due-info,.instructions{padding:18px;background:#f1f7f4;border-radius:17px;color:var(--ink);gap:10px;overflow-wrap:anywhere}
+.instructions p{white-space:pre-wrap}
+.instructions span{font-weight:700;user-select:all}
+.due-info strong{display:block;font-size:30px}
+.receipt{padding:22px;border-radius:19px;border:1px solid var(--line);background:linear-gradient(#ecf9f1,#fff 65%)}
+.receipt h2{font-size:33px;margin:30px 0 2px}
+.receipt h3{font-size:19px;font-weight:400}
+.receipt .toolbar strong{font-size:15px;letter-spacing:.04em;color:var(--green)}
+.receipt dl{border-top:1px dashed #b6c7c2;padding-top:16px;margin:16px 0 0;display:grid;grid-template-columns:1fr 1.7fr;gap:12px;font-size:16px}
+.receipt dt{color:var(--muted)}
+.receipt dd{overflow-wrap:anywhere;text-align:right;margin:0;font-weight:700}
+.remove-record.btn{justify-self:start;background:transparent;color:var(--danger);margin-top:10px}
+@media(max-width:950px){
+ .payment-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .payment-tabs button{padding:16px}
+ .payment-tabs button:first-child:nth-last-child(3){grid-column:span 2}
+}
+@media(max-width:640px){
+ .payments-page>.toolbar .row{gap:6px;flex-wrap:wrap}
+ .payment-tabs .row{font-size:15px;gap:6px;flex-wrap:wrap}
+ .payment-tabs .row svg{width:16px}
+ .payment-tabs button{gap:12px;padding:14px}
+ .pay-line{grid-template-columns:minmax(0,1fr) minmax(80px,37%) 30px;font-size:15px;gap:6px}
+ .pay-line small{font-size:13px}
+ .pay-line .dash-icon{display:none}
+ .pay-line .btn{font-size:0;gap:0;padding:0;width:30px;min-height:30px}
+ .payment-tabs button:lang(ml){font-size:13px}
+ .payment-tabs button:lang(ml) .row{font-size:13px}
+ .payment-tabs button:lang(ml) .row svg{display:none}
+ .payments-page .btn:lang(ml){font-size:13px;padding-inline:10px}
+ .payments-page .pay-line .btn:lang(ml){font-size:0;padding:0}
+ .receipt{padding:15px}
+ .receipt dl{font-size:15px}
+}
+@media print{.receipt#printable{width:145mm;margin:0 auto}}

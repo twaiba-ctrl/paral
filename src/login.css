@@ -1,0 +1,93 @@
+.login{min-height:100svh;background:#fff;display:grid;grid-template-columns:49% 51%;padding:20px;position:relative}
+.scene{border-radius:30px;position:relative;overflow:hidden;isolation:isolate;background:#074836}
+.scene>img{width:100%;height:100%;position:absolute;object-fit:cover;object-position:50% 54%;z-index:-2}
+.scene::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,transparent 62%,#00291f21 69%,#00281ed9 100%);z-index:-1}
+.scene-text{position:absolute;inset:auto 5% 6%;color:white;text-align:center}
+.scene-text h2{font-size:clamp(36px,3.6vw,62px);line-height:1.12;letter-spacing:-.032em;font-weight:700}
+.scene-text p{font-size:clamp(17px,1.4vw,24px);color:#ffffffe8;margin-top:6px}
+.ornament{display:flex;justify-content:center;align-items:center;gap:12px;margin-bottom:16px;color:#f3d793}
+.ornament i{height:1px;width:75px;background:linear-gradient(90deg,transparent,currentColor);position:relative}
+.ornament i:after{content:'';background:currentColor;width:5px;height:5px;position:absolute;right:0;top:-2px;transform:rotate(45deg)}
+.ornament i:last-child{transform:scaleX(-1)}
+.signin-panel{display:flex;justify-content:center;align-items:center;position:relative;padding:74px 6% 46px 9%}
+.signin-panel nav{position:absolute;right:21px;top:13px}
+.signin-panel .language{font-size:16px;min-height:42px;padding-inline:16px;gap:9px}
+.signin-content{width:min(100%,422px)}
+.brand{text-align:center;margin-bottom:33px}
+.brand .logo{width:90px;margin-bottom:18px}
+.brand h1{color:#072f28;font-size:clamp(29px,2.42vw,40px);letter-spacing:.01em;font-weight:700;line-height:1.14}
+.brand p{color:var(--muted);font-size:19px;margin-top:4px}
+.portal-choice{display:flex;gap:4px;background:#f0f3f2;padding:5px;border-radius:16px;margin-bottom:30px}
+.portal-choice button{flex:1;color:#5c6b67;display:inline-flex;align-items:center;justify-content:center;gap:9px;font-weight:700;border-radius:12px;padding:6px 5px 2px;min-height:46px}
+.portal-choice button svg{width:19px;height:19px;margin-top:-4px;stroke-width:1.9}
+.portal-choice button[aria-pressed=true]{background:#fff;box-shadow:0 1px 5px #18372721,0 0 1px #cadbd1;color:#006749}
+.portal-choice button:hover{color:var(--green)}
+.signin-content form{display:grid;gap:23px}
+.signin-content label{font-size:17px;margin-bottom:7px}
+.leading-input{position:relative}
+.leading-input input:not([type=checkbox],[type=radio],[type=file]){min-height:55px;border-radius:14px;font-size:17px;padding-left:48px;border-color:#d3ddda}
+.leading-input input:not([type=checkbox],[type=radio],[type=file]):focus{border-color:var(--green)}
+.leading-input>svg{position:absolute;z-index:1;pointer-events:none;left:17px;top:50%;transform:translateY(-50%);color:#748580;width:20px;height:20px;stroke-width:1.65}
+.leading-input .icon-btn{right:9px;color:#748580}
+.leading-input .icon-btn svg{width:20px;height:20px}
+.signin-button{display:flex;align-items:center;justify-content:center;gap:11px;min-height:55px;font-size:19px;padding:6px 10px 0;font-weight:700;border-radius:14px;background:#006d50;color:white;margin-top:6px;box-shadow:0 4px 9px #00755415}
+.signin-button svg{margin-top:-6px;transition:transform .19s}
+.signin-button:hover{background:#005d45}
+.signin-button:hover svg{transform:translateX(4px)}
+.login-help{margin:25px auto 0;font-size:16px;color:#526561;display:flex;align-items:center;gap:8px;min-height:36px}
+.login-help svg{margin-top:-4px}
+.login-help:hover{color:var(--green)}
+.login:lang(ml) .brand h1{font-size:clamp(26px,2.25vw,40px)}
+:lang(ml) .portal-choice button{font-size:15px;padding:4px 2px;line-height:1.5}
+:lang(ml) .scene-text h2{font-size:clamp(28px,2.7vw,50px)}
+@media(min-width:1700px){
+ .signin-content{width:470px}
+ .brand{margin-bottom:42px}
+ .brand .logo{width:106px}
+}
+@media(max-height:820px) and (min-width:801px){
+ .login{padding:16px}
+ .signin-panel{padding-block:56px 22px}
+ .brand{margin-bottom:24px}
+ .brand .logo{width:74px;margin-bottom:14px}
+ .portal-choice{margin-bottom:23px}
+ .signin-content form{gap:18px}
+ .login-help{margin-top:18px}
+ .ornament{margin-bottom:10px}
+}
+@media(min-aspect-ratio:19/10) and (min-width:801px){
+ .scene-text{bottom:4%}
+ .scene-text h2{font-size:42px}
+ .scene::after{background:linear-gradient(180deg,transparent 55%,#00281ee6 100%)}
+}
+@media(max-width:1000px) and (min-width:801px){
+ .login{grid-template-columns:45% 55%}
+ .signin-panel{padding-inline:9% 5%}
+}
+@media(max-width:800px){
+ .login{display:block;padding:0 0 28px}
+ .scene{height:clamp(156px,26svh,245px);border-radius:0 0 28px 28px}
+ .scene>img{object-position:center 55%}
+ .scene-text,.scene::after{display:none}
+ .signin-panel{padding:0 24px;position:static}
+ .signin-panel nav{left:16px;right:auto;top:16px}
+ .signin-panel .language{min-height:37px;font-size:14px}
+ .brand{margin:-44px auto 22px;position:relative}
+ .brand .logo{width:84px;background:white;border-radius:50%;margin-bottom:12px;box-shadow:0 2px 12px #1630220a}
+ .brand .logo img{width:82%;top:-6%;left:9%;clip-path:inset(0 0 21% 0)}
+ .brand h1{font-size:28px}
+ .brand p{font-size:17px;margin-top:1px}
+ .portal-choice{margin-bottom:21px}
+ .portal-choice button{min-height:42px;font-size:16px}
+ .signin-content form{gap:17px}
+ .leading-input input:not([type=checkbox],[type=radio],[type=file]),.signin-button{min-height:51px}
+ .signin-content label{margin-bottom:4px}
+ .login-help{margin-top:16px}
+ :lang(ml) .portal-choice button{font-size:14px}
+}
+@media(max-width:390px){
+ .signin-panel{padding-inline:17px}
+ .portal-choice button{gap:5px}
+ .brand h1{font-size:25px}
+ :lang(ml) .portal-choice button svg{display:none}
+}
