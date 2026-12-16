@@ -1,15 +1,10 @@
 // Keep runtime dependencies available to the unbundled Express server and its database worker.
-require('express')
-require('pg')
-require('sharp')
-require('fflate')
-require('pdf-lib')
-require('qrcode')
 const adapt = require('serverless-http')
 const {resolve} = require('node:path')
 const {pathToFileURL} = require('node:url')
 
 exports.handler = async (event, context) => {
+  await Promise.all([import("express"), import("pg"), import("sharp"), import("web-push"), import("fflate"), import("pdf-lib"), import("qrcode")])
   if (!process.env.DATABASE_URL) throw Error('Configure DATABASE_URL in Netlify')
   process.env.COOKIE_SECURE = 'true'
   const {createApp} = await import(pathToFileURL(resolve('server/app.js')).href)
