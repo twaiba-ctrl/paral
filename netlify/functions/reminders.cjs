@@ -2,7 +2,6 @@
 require('express')
 require('pg')
 require('sharp')
-require('web-push')
 require('fflate')
 require('pdf-lib')
 require('qrcode')
